@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L I M I N A L - 自動収集アーカイブ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400&display=swap');
+
+        :root {
+            --bg-color: #1a1a1a;
+            --card-bg: #2a2a2a;
+            --accent: #f0f0f0;
+            --dim-yellow: #dbd3a2; /* 古い蛍光灯のような色 */
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--accent);
+            font-family: 'Noto Sans JP', sans-serif;
+            margin: 0;
+            cursor: crosshair;
+        }
+
+        /* 監視カメラのノイズのようなエフェクト */
+        .vhs-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.05),
+                rgba(0, 0, 0, 0.05) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 101;
+            background-image: url('https://media.giphy.com/media/oEI9uWU0WMrM4/giphy.gif');
+        }
+
+        .liminal-card {
+            background: var(--card-bg);
+            border: 1px solid #333;
+            transition: all 0.5s ease;
+            filter: sepia(0.2) contrast(0.9);
+        }
+
+        .liminal-card:hover {
+            filter: sepia(0) contrast(1);
+            border-color: var(--dim-yellow);
+            box-shadow: 0 0 15px rgba(219, 211, 162, 0.2);
+        }
+
+        .status-bar {
+            background: #000;
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            padding: 4px 10px;
+            border-bottom: 1px solid #333;
+        }
+
+        .loading-dots:after {
+            content: '.';
+            animation: dots 2s steps(5, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60% { content: '...'; }
+            80%, 100% { content: ''; }
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <div class="vhs-overlay"></div>
+    <div class="grain"></div>
+
+    <!-- 上部のステータスバー -->
+    <div class="status-bar flex justify-between uppercase">
+        <div>REC [●] 00:00:00</div>
+        <div>Location: Unknown Corridor</div>
+        <div class="loading-dots">Scanning Network</div>
+    </div>
+
+    <header class="py-16 px-6 text-center">
+        <h1 class="text-3xl md:text-5xl font-light tracking-[0.8em] opacity-40 mb-4">LIMINALITY</h1>
+        <p class="text-xs tracking-[0.3em] opacity-30">誰もいない場所、終わらない廊下、懐かしい記憶の断片</p>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 pb-20">
+        <!-- 音楽プレイヤーセクション -->
+        <div class="mb-12">
+            <div class="liminal-card p-1">
+                <div class="bg-black aspect-video relative overflow-hidden">
+                    <!-- YouTubeのAmbient/Liminal系動画を自動的に読み込む設定 -->
+                    <iframe 
+                        id="auto-player"
+                        width="100%" 
+                        height="100%" 
+                        src="https://www.youtube.com/embed/videoseries?list=PLSlRAZcWCQaI9RrWWjOIZYEYghthVkS0F&autoplay=0&mute=0" 
+                        frameborder="0" 
+                        allow="autoplay; encrypted-media" 
+                        allowfullscreen>
+                    </iframe>
+                </div>
+                <div class="p-3 text-[10px] flex justify-between opacity-50">
+                    <span>NOW PLAYING: AMBIENT_VOID_SIGNAL</span>
+                    <span>SIGNAL STRENGTH: 42%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 画像ギャラリー (自動収集を模したセクション) -->
+        <div id="gallery" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- AIが生成したような画像を配置 -->
+            <div class="liminal-card p-2 group">
+                <img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?q=80&w=800&auto=format&fit=crop" class="w-full grayscale group-hover:grayscale-0 transition-all duration-1000 h-64 object-cover">
+                <div class="mt-2 text-[9px] opacity-40">Archive_ID: 992-A / Level 0</div>
+            </div>
+            <div class="liminal-card p-2 group">
+                <img src="https://images.unsplash.com/photo-1496307653780-42ee777d4833?q=80&w=800&auto=format&fit=crop" class="w-full grayscale group-hover:grayscale-0 transition-all duration-1000 h-64 object-cover">
+                <div class="mt-2 text-[9px] opacity-40">Archive_ID: 404-B / The Poolroom</div>
+            </div>
+            <div class="liminal-card p-2 group">
+                <img src="https://images.unsplash.com/photo-1505673542670-a5e3ff5b14a3?q=80&w=800&auto=format&fit=crop" class="w-full grayscale group-hover:grayscale-0 transition-all duration-1000 h-64 object-cover">
+                <div class="mt-2 text-[9px] opacity-40">Archive_ID: 112-C / Endless Office</div>
+            </div>
+        </div>
+
+        <div class="mt-16 text-center">
+            <button onclick="refreshContent()" class="border border-white border-opacity-20 px-8 py-2 text-[10px] tracking-[0.4em] hover:bg-white hover:text-black transition-all">
+                RE-SCAN REALITY
+            </button>
+        </div>
+    </main>
+
+    <script>
+        function refreshContent() {
+            // 画面を暗くして、リロードする演出
+            document.body.style.opacity = "0";
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        }
+
+        // 監視カメラのようなタイムスタンプの更新
+        setInterval(() => {
+            const now = new Date();
+            const timeStr = now.getHours().toString().padStart(2, '0') + ":" + 
+                            now.getMinutes().toString().padStart(2, '0') + ":" + 
+                            now.getSeconds().toString().padStart(2, '0');
+            document.querySelector('.status-bar div:first-child').innerText = "REC [●] " + timeStr;
+        }, 1000);
+    </script>
+</body>
+</html>
