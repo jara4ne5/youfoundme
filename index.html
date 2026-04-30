@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>L I M I N A L - 自動収集アーカイブ</title>
+    <title>L I M I N A L - AUTO ARCHIVE</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400&display=swap');
@@ -12,7 +12,7 @@
             --bg-color: #1a1a1a;
             --card-bg: #2a2a2a;
             --accent: #f0f0f0;
-            --dim-yellow: #dbd3a2; /* 古い蛍光灯のような色 */
+            --dim-yellow: #dbd3a2;
         }
 
         body {
@@ -23,20 +23,14 @@
             cursor: crosshair;
         }
 
-        /* 監視カメラのノイズのようなエフェクト */
+        /* 監視カメラのノイズエフェクト */
         .vhs-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: repeating-linear-gradient(
-                0deg,
-                rgba(0, 0, 0, 0.05),
-                rgba(0, 0, 0, 0.05) 1px,
-                transparent 1px,
-                transparent 2px
-            );
+            background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05) 1px, transparent 1px, transparent 2px);
             pointer-events: none;
             z-index: 100;
         }
@@ -47,7 +41,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            opacity: 0.05;
+            opacity: 0.03;
             pointer-events: none;
             z-index: 101;
             background-image: url('https://media.giphy.com/media/oEI9uWU0WMrM4/giphy.gif');
@@ -56,14 +50,14 @@
         .liminal-card {
             background: var(--card-bg);
             border: 1px solid #333;
-            transition: all 0.5s ease;
-            filter: sepia(0.2) contrast(0.9);
+            transition: all 0.8s ease;
+            filter: sepia(0.3) contrast(0.8) brightness(0.9) blur(0.5px);
+            overflow: hidden;
         }
 
         .liminal-card:hover {
-            filter: sepia(0) contrast(1);
+            filter: sepia(0) contrast(1) brightness(1) blur(0);
             border-color: var(--dim-yellow);
-            box-shadow: 0 0 15px rgba(219, 211, 162, 0.2);
         }
 
         .status-bar {
@@ -74,100 +68,118 @@
             border-bottom: 1px solid #333;
         }
 
-        .loading-dots:after {
-            content: '.';
-            animation: dots 2s steps(5, end) infinite;
+        /* 画像が読み込まれる際のフェードイン */
+        .fade-in {
+            animation: fadeIn 2s forwards;
         }
 
-        @keyframes dots {
-            0%, 20% { content: '.'; }
-            40% { content: '..'; }
-            60% { content: '...'; }
-            80%, 100% { content: ''; }
+        @keyframes fadeIn {
+            from { opacity: 0; filter: blur(10px); }
+            to { opacity: 1; filter: blur(0); }
         }
     </style>
 </head>
-<body class="overflow-x-hidden">
+<body>
 
     <div class="vhs-overlay"></div>
     <div class="grain"></div>
 
-    <!-- 上部のステータスバー -->
     <div class="status-bar flex justify-between uppercase">
-        <div>REC [●] 00:00:00</div>
-        <div>Location: Unknown Corridor</div>
-        <div class="loading-dots">Scanning Network</div>
+        <div id="live-timer">REC [●] 00:00:00</div>
+        <div>AUTO_AGGREGATOR_V1.02</div>
+        <div id="status-text">SIGNAL: STABLE</div>
     </div>
 
-    <header class="py-16 px-6 text-center">
-        <h1 class="text-3xl md:text-5xl font-light tracking-[0.8em] opacity-40 mb-4">LIMINALITY</h1>
-        <p class="text-xs tracking-[0.3em] opacity-30">誰もいない場所、終わらない廊下、懐かしい記憶の断片</p>
+    <header class="py-12 px-6 text-center">
+        <h1 class="text-3xl md:text-5xl font-light tracking-[0.8em] opacity-40 mb-4">LIMINAL_ARCHIVE</h1>
+        <p class="text-[10px] tracking-[0.3em] opacity-30">自動収集システムがインターネットの深淵から「誰もいない場所」を抽出中</p>
     </header>
 
     <main class="max-w-6xl mx-auto px-6 pb-20">
-        <!-- 音楽プレイヤーセクション -->
+        <!-- 自動音楽プレイヤー -->
         <div class="mb-12">
             <div class="liminal-card p-1">
-                <div class="bg-black aspect-video relative overflow-hidden">
-                    <!-- YouTubeのAmbient/Liminal系動画を自動的に読み込む設定 -->
+                <div class="bg-black aspect-video relative">
+                    <!-- list=の後のPL...を自分のリストIDに書き換え可能 -->
                     <iframe 
                         id="auto-player"
                         width="100%" 
                         height="100%" 
-                        src="https://www.youtube.com/embed/videoseries?list=PLSlRAZcWCQaI9RrWWjOIZYEYghthVkS0F&autoplay=0&mute=0" 
+                        src="https://www.youtube.com/embed/videoseries?list=PLSlRAZcWCQaI9RrWWjOIZYEYghthVkS0F" 
                         frameborder="0" 
                         allow="autoplay; encrypted-media" 
                         allowfullscreen>
                     </iframe>
                 </div>
-                <div class="p-3 text-[10px] flex justify-between opacity-50">
-                    <span>NOW PLAYING: AMBIENT_VOID_SIGNAL</span>
-                    <span>SIGNAL STRENGTH: 42%</span>
-                </div>
             </div>
         </div>
 
-        <!-- 画像ギャラリー (自動収集を模したセクション) -->
-        <div id="gallery" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- AIが生成したような画像を配置 -->
-            <div class="liminal-card p-2 group">
-                <img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?q=80&w=800&auto=format&fit=crop" class="w-full grayscale group-hover:grayscale-0 transition-all duration-1000 h-64 object-cover">
-                <div class="mt-2 text-[9px] opacity-40">Archive_ID: 992-A / Level 0</div>
-            </div>
-            <div class="liminal-card p-2 group">
-                <img src="https://images.unsplash.com/photo-1496307653780-42ee777d4833?q=80&w=800&auto=format&fit=crop" class="w-full grayscale group-hover:grayscale-0 transition-all duration-1000 h-64 object-cover">
-                <div class="mt-2 text-[9px] opacity-40">Archive_ID: 404-B / The Poolroom</div>
-            </div>
-            <div class="liminal-card p-2 group">
-                <img src="https://images.unsplash.com/photo-1505673542670-a5e3ff5b14a3?q=80&w=800&auto=format&fit=crop" class="w-full grayscale group-hover:grayscale-0 transition-all duration-1000 h-64 object-cover">
-                <div class="mt-2 text-[9px] opacity-40">Archive_ID: 112-C / Endless Office</div>
-            </div>
+        <!-- 自動画像収集ギャラリー -->
+        <div id="auto-gallery" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- JavaScriptがここに画像を自動生成します -->
         </div>
 
         <div class="mt-16 text-center">
-            <button onclick="refreshContent()" class="border border-white border-opacity-20 px-8 py-2 text-[10px] tracking-[0.4em] hover:bg-white hover:text-black transition-all">
-                RE-SCAN REALITY
+            <button onclick="refreshArchive()" class="border border-white border-opacity-20 px-8 py-2 text-[10px] tracking-[0.4em] hover:bg-white hover:text-black transition-all">
+                REQUEST NEW DATA
             </button>
         </div>
     </main>
 
     <script>
-        function refreshContent() {
-            // 画面を暗くして、リロードする演出
-            document.body.style.opacity = "0";
-            setTimeout(() => {
-                location.reload();
-            }, 1000);
+        // リミナルスペースを連想させるキーワード
+        const keywords = ['empty-hallway', 'basement', 'abandoned', 'poolroom', 'industrial', 'foggy-street', 'old-office', 'hospital-corridor'];
+
+        function generateAutoGallery() {
+            const gallery = document.getElementById('auto-gallery');
+            gallery.innerHTML = ''; // 一旦クリア
+
+            // 6枚の画像を自動生成
+            for (let i = 0; i < 6; i++) {
+                const randomId = Math.floor(Math.random() * 1000);
+                const keyword = keywords[Math.floor(Math.random() * keywords.length)];
+                
+                const card = document.createElement('div');
+                card.className = 'liminal-card p-2 fade-in';
+                
+                // UnsplashのSource APIを使用してキーワードに基づいた画像をランダム取得
+                // 敢えてサイズを小さく指定して「低画質感」を出す
+                const imageUrl = `https://source.unsplash.com/featured/400x300?${keyword},lonely&sig=${randomId}`;
+                
+                card.innerHTML = `
+                    <img src="${imageUrl}" class="w-full h-64 object-cover grayscale brightness-75 hover:grayscale-0 hover:brightness-100 transition-all duration-1000">
+                    <div class="mt-2 flex justify-between items-center text-[8px] opacity-40">
+                        <span>DATA_ENTRY: #${randomId}</span>
+                        <span>TAG: ${keyword.toUpperCase()}</span>
+                    </div>
+                `;
+                gallery.appendChild(card);
+            }
         }
 
-        // 監視カメラのようなタイムスタンプの更新
+        function refreshArchive() {
+            document.getElementById('status-text').innerText = 'SIGNAL: SCANNING...';
+            const gallery = document.getElementById('auto-gallery');
+            gallery.style.opacity = '0.3';
+            
+            setTimeout(() => {
+                generateAutoGallery();
+                gallery.style.opacity = '1';
+                document.getElementById('status-text').innerText = 'SIGNAL: STABLE';
+            }, 1500);
+        }
+
+        // タイマー更新
         setInterval(() => {
             const now = new Date();
             const timeStr = now.getHours().toString().padStart(2, '0') + ":" + 
                             now.getMinutes().toString().padStart(2, '0') + ":" + 
                             now.getSeconds().toString().padStart(2, '0');
-            document.querySelector('.status-bar div:first-child').innerText = "REC [●] " + timeStr;
+            document.getElementById('live-timer').innerText = "REC [●] " + timeStr;
         }, 1000);
+
+        // 初回読み込み
+        window.onload = generateAutoGallery;
     </script>
 </body>
 </html>
